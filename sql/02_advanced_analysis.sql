@@ -1,11 +1,13 @@
 
--- ==========================================
+-- =====================================================
 -- GLOBAL SUPERSTORE
 -- ADVANCED SQL ANALYSIS
--- ==========================================
+-- Database: SQLite
+-- =====================================================
 
 
 -- 1. INNER JOIN: Orders and Customers
+-- Combine order information with customer details
 
 SELECT
     orders."Order ID",
@@ -20,6 +22,7 @@ LIMIT 20;
 
 
 -- 2. LEFT JOIN: Orders and Customers
+-- Retrieve all orders, including unmatched customers
 
 SELECT
     orders."Order ID",
@@ -27,10 +30,12 @@ SELECT
     orders.Sales
 FROM orders
 LEFT JOIN customers
-    ON orders."Customer ID" = customers."Customer ID";
+    ON orders."Customer ID" = customers."Customer ID"
+LIMIT 20;
 
 
 -- 3. JOIN + GROUP BY: Sales by Segment
+-- Calculate total sales and orders for each segment
 
 SELECT
     customers.Segment,
@@ -44,6 +49,7 @@ ORDER BY Total_Sales DESC;
 
 
 -- 4. SUBQUERY: Sales Above Average
+-- Find sales records exceeding average sales
 
 SELECT
     "Order ID",
@@ -59,6 +65,7 @@ LIMIT 20;
 
 
 -- 5. SUBQUERY: Highest Sales by Category
+-- Find the highest individual sales record in each category
 
 SELECT
     Category,
@@ -69,10 +76,12 @@ WHERE Sales = (
     SELECT MAX(Sales)
     FROM sales AS s2
     WHERE s2.Category = s1.Category
-);
+)
+ORDER BY Category;
 
 
 -- 6. CTE: Top 10 Customers
+-- Calculate and rank customers by total sales
 
 WITH customer_sales AS (
     SELECT
@@ -82,14 +91,17 @@ WITH customer_sales AS (
     FROM sales
     GROUP BY "Customer ID", "Customer Name"
 )
-
-SELECT *
+SELECT
+    "Customer ID",
+    "Customer Name",
+    Total_Sales
 FROM customer_sales
 ORDER BY Total_Sales DESC
 LIMIT 10;
 
 
 -- 7. CTE: Category Sales Above Average
+-- Identify categories with above-average total sales
 
 WITH category_sales AS (
     SELECT
@@ -98,8 +110,9 @@ WITH category_sales AS (
     FROM sales
     GROUP BY Category
 )
-
-SELECT *
+SELECT
+    Category,
+    Total_Sales
 FROM category_sales
 WHERE Total_Sales > (
     SELECT AVG(Total_Sales)
@@ -109,6 +122,7 @@ ORDER BY Total_Sales DESC;
 
 
 -- 8. CTE: Regional Category Performance
+-- Analyze category sales across regions
 
 WITH regional_sales AS (
     SELECT
@@ -118,7 +132,9 @@ WITH regional_sales AS (
     FROM sales
     GROUP BY Region, Category
 )
-
-SELECT *
+SELECT
+    Region,
+    Category,
+    Total_Sales
 FROM regional_sales
 ORDER BY Region, Total_Sales DESC;
